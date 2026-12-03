@@ -17,6 +17,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 
@@ -322,7 +323,7 @@ public open class SimidController (
 
         val script =
             """
-            window.originalPostMessage('$message', '*');
+            window.originalPostMessage(${JSONObject.quote(message)}, '*');
             """.trimIndent()
 
         activity.runOnUiThread {
@@ -572,7 +573,7 @@ public open class SimidController (
 
     private fun logMessage(message: String) {
         activity.runOnUiThread {
-            webView?.evaluateJavascript("console.log('$message');", null)
+            webView?.evaluateJavascript("console.log(${JSONObject.quote(message)});", null)
         }
     }
 
@@ -603,10 +604,7 @@ public open class SimidController (
             adDuration
         )
 
-        // Escape characters to avoid JSON parsing failure in Creative
-        val adParams = this.creativeData.adParameters.replace("\"", "\\\"")
-
-        val creativeData = CreativeData(adParams, this.creativeData.clickThruUrl)
+        val creativeData = CreativeData(this.creativeData.adParameters, this.creativeData.clickThruUrl)
         val args = PlayerInitMessageArgs(environmentData, creativeData)
 
         mainScope.launch {
